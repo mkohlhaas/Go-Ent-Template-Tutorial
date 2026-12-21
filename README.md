@@ -342,19 +342,6 @@ Table: `posts` · ID field: `id`
 | `author` | `User` | false | true | Author of the post |
 ```
 
-### Alternatives
-
-This tutorial uses Ent's codegen templates (custom Markdown). Two other
-official options exist if you prefer a different format:
-
-- **OpenAPI / Swagger REST docs** — `entgo.io/contrib/entoas` generates an
-  `openapi.json` from your entities and edges during codegen.
-- **Visual ER diagrams** — `ariga.io/entviz` generates an interactive
-  entity-relationship diagram from your schemas.
-
-_(Tip: use `.Comment("...")` on your schema fields and edges so those
-descriptions automatically populate any generated docs.)_
-
 ## Tips for authoring ent templates
 
 When writing custom `entc` templates, `gopls` (and most LSPs) have limited type
