@@ -18,6 +18,12 @@ deps: ## Install and tidy Go modules
 generate: deps ## Run Ent codegen with custom template extension
 	cd cmd/generate && $(GO) run .
 
+docs: deps ## Generate Markdown schema docs from Ent schemas
+	cd cmd/generate-docs && $(GO) run .
+
+build: deps ## Build all packages (verifies generated code compiles)
+	$(GO) build ./...
+
 run: generate ## Build and run the tutorial demo (requires complete generated code)
 	$(GO) run ./cmd/demo
 

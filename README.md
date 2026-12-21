@@ -20,7 +20,8 @@ into the generated query builders. By the end, you'll have a version that
 | 5 | Template data model (what `.` gives you) |
 | 6 | Built-in template functions |
 | 7 | **Complete compiling version** — Ent's default template + custom methods |
-| 8 | Project structure and commands |
+| 8 | Generate Markdown schema documentation from Ent schemas |
+| 9 | Project structure and commands |
 
 ---
 
@@ -255,18 +256,146 @@ func (_q *PostQuery) ByTitle(query string) *PostQuery {
 
 ---
 
+## Step 8 — Generate Markdown schema documentation from Ent schemas
+
+Ent exposes the entire parsed schema graph (`*gen.Graph`) — field names, types,
+comments, validators and edges — to its template engine. You can use that to
+generate Markdown (or HTML) data-dictionary docs from your schemas.
+
+### 1. Create a docs template
+
+Add `ent/extension/templates/docs.tmpl`:
+
+```
+{{ define "docs" }}
+# Database Schema Documentation
+
+Generated from the Ent schemas in `ent/schema/`. Regenerate with `make docs`
+after changing a schema. Descriptions come from `.Comment("...")` on schema
+fields and edges.
+
+{{ range $n := $.Nodes }}
+## {{ $n.Name }}
+
+Table: `{{ $n.Table }}`{{ if $n.HasOneFieldID }} · ID field: `{{ $n.ID.Name }}`{{ end }}
+
+### Fields
+
+| Field | Type | Optional | Default | Comment |
+| :--- | :--- | :--- | :--- | :--- |
+{{- range $f := $n.Fields }}
+| `{{ $f.Name }}` | `{{ $f.Type }}` | {{ $f.Optional }} | {{ $f.Default }} | {{ $f.Comment }} |
+{{- end }}
+
+{{ if $n.Edges }}
+### Edges
+
+| Edge | Target | Optional | Unique | Comment |
+| :--- | :--- | :--- | :--- | :--- |
+{{- range $e := $n.Edges }}
+| `{{ $e.Name }}` | `{{ $e.Type.Name }}` | {{ $e.Optional }} | {{ $e.Unique }} | {{ $e.Comment }} |
+{{- end }}
+{{ end }}
+
+---
+
+{{ end }}
+{{ end }}
+```
+
+The template iterates `$.Nodes` (the `gen.Graph` nodes) and, for each entity,
+renders a field table and an edge table. `{{ $f.Comment }}` and `{{ $e.Comment }}`
+call the `Comment()` methods on `gen.Field`/`gen.Edge`, which return the text
+you passed to `.Comment("...")` in the schema.
+
+### 2. Add a docs generator command
+
+Create `cmd/generate-docs/main.go` which loads the schema graph with
+`entc.LoadGraph`, renders `docs.tmpl` with Go's `text/template`, and writes
+`docs/schema.md`.
+
+### 3. Generate the docs
+
+```bash
+make docs
+```
+
+This writes `docs/schema.md`. For this tutorial's schemas it produces:
+
+```markdown
+## Post
+
+Table: `posts` · ID field: `id`
+
+### Fields
+
+| Field | Type | Optional | Default | Comment |
+| :--- | :--- | :--- | :--- | :--- |
+| `title` | `string` | false | false | Post title |
+| `content` | `string` | false | false | Post content |
+| `published` | `bool` | false | true | Whether the post is published |
+
+### Edges
+
+| Edge | Target | Optional | Unique | Comment |
+| :--- | :--- | :--- | :--- | :--- |
+| `author` | `User` | false | true | Author of the post |
+```
+
+### Alternatives
+
+This tutorial uses Ent's codegen templates (custom Markdown). Two other
+official options exist if you prefer a different format:
+
+- **OpenAPI / Swagger REST docs** — `entgo.io/contrib/entoas` generates an
+  `openapi.json` from your entities and edges during codegen.
+- **Visual ER diagrams** — `ariga.io/entviz` generates an interactive
+  entity-relationship diagram from your schemas.
+
+_(Tip: use `.Comment("...")` on your schema fields and edges so those
+descriptions automatically populate any generated docs.)_
+
+## Mutations — create, update and delete
+
+The `cmd/demo/main.go` program demonstrates Ent's generated mutation builders
+(in addition to the custom query methods from the template override):
+
+| Operation | Builder | Example |
+|-----------|---------|---------|
+| Create one | `Client.Post.Create()` / `Client.User.Create()` | `.SetTitle(...).SetAuthorID(u.ID).Save(ctx)` |
+| Update one | `Client.Post.UpdateOneID(id)` / `Client.User.UpdateOneID(id)` | `.SetPublished(true).Save(ctx)` |
+| Update field numerically | `UserUpdate.AddAge(n)` | `.AddAge(1).Save(ctx)` |
+| Update bulk | `Client.Post.Update().Where(...)` | `.Where(post.PublishedEQ(false)).SetPublished(true).Save(ctx)` |
+| Delete one | `Client.Post.DeleteOneID(id)` / `.Exec(ctx)` | `client.Post.DeleteOneID(tmp.ID).Exec(ctx)` |
+| Delete bulk | `Client.Post.Delete().Where(...)` | `.Where(post.TitleContains("Deleted")).Exec(ctx)` |
+
+Each entity also gets a typed mutation struct (`PostMutation`, `UserMutation`)
+with `Set<Field>`/`Reset<Field>`/`Old<Field>` field methods, `Set<Edge>`/`Clear<Edge>`
+edge methods, and validation inside `check()` (run automatically by `Save`).
+
+Mutation methods use Ent's defaults and are **not** overridden by the tutorial's
+template extension. To inject custom mutation methods, override the `"mutation"`
+template block in `ent/extension/template_extension.go` the same way the `"query"`
+block is overridden — but note you must reproduce every method the runtime
+depends on, since `Templates()` replaces Ent's defaults entirely.
+
+---
+
 ## Project structure
 
 ```
 ent-template-tutorial/
 ├── go.mod                  # Ent v0.14.6 + sqlite3 driver
 ├── go.sum
-├── Makefile                # make generate, make clean, make run, make fmt
+├── Makefile                # make generate, make docs, make run, make fmt, make clean
 ├── README.md               # this file
 ├── .gitignore              # Ignores generated ent/ code and ent.db
+├── docs/
+│   └── schema.md           # Generated Markdown schema docs (`make docs`)
 ├── cmd/
 │   ├── generate/main.go    # Codegen entry point (runs entc.Generate with extension)
-│   └── demo/main.go        # Example program using the generated code
+│   ├── generate-docs/main.go   # Renders docs.tmpl → docs/schema.md
+│   └── demo/main.go        # Example program using the generated code (CRUD)
 └── ent/
     ├── schema/
     │   ├── user.go         # User schema (email, name, age, posts edge)
@@ -274,7 +403,8 @@ ent-template-tutorial/
     └── extension/
         ├── template_extension.go   # entc.Extension with custom query template
         └── templates/
-            └── query.tmpl          # Complete query template (Ent default + custom methods)
+            ├── query.tmpl          # Complete query template (Ent default + custom methods)
+            └── docs.tmpl           # Markdown schema-docs template
 ```
 
 ---
@@ -284,6 +414,7 @@ ent-template-tutorial/
 ```bash
 make deps      # Download Go modules
 make generate  # Run Ent codegen with custom templates
+make docs      # Generate Markdown schema docs from Ent schemas
 make build     # Build all packages (verifies generated code compiles)
 make run       # Generate + run the demo
 make fmt       # Format Go source
