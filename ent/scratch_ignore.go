@@ -1,3 +1,5 @@
+//go:build ignore
+
 // Package ent
 
 // Scratch file for prototyping ent template expressions with full gopls type
@@ -6,8 +8,9 @@
 // Writing a dummy function here lets you type g./n./f. and explore the
 // available members, then copy the expressions into your .tmpl file.
 //
-// Keep this file as a reusable scratchpad for template authoring; it is not
-// part of the generated code.
+// This file is build-ignored (//go:build ignore) so it is NOT compiled as part
+// of the ent package and does not pull codegen dependencies into runtime code.
+// Keep it as a reusable scratchpad for template authoring.
 package ent
 
 import "entgo.io/ent/entc/gen"
