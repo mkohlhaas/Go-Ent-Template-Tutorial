@@ -388,7 +388,7 @@ func _(g *gen.Graph, n *gen.Type, f *gen.Field) {
 }
 ```
 
-This repo keeps `ent/scratch_ignore.go` as a ready-to-use scratch file for
+This repo keeps `cmd/scratch/scratch.go` as a ready-to-use scratch file for
 exactly this purpose — edit it, run `gopls`/your completion client to explore
 `g.`, `n.` and `f.`, then copy the working expressions into `docs.tmpl` or
 `query.tmpl`.
