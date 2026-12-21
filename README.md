@@ -33,10 +33,6 @@ method** that Ent's generated code and runtime depend on (e.g. `Where`, `Limit`,
 `First`, `All`, `Only`, `IDs`, `Count`, `Exist`, `Clone`, `GroupBy`, `Select`,
 `prepareQuery`, etc.).
 
-Ent v0.15+ introduces `query/extra` and `mutation/extra` template blocks that
-let you inject methods without replacing the entire block, but **those are not
-available in v0.14.6**.
-
 ---
 
 ## Prerequisites
