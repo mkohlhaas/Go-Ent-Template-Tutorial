@@ -372,9 +372,8 @@ intelligence inside `.tmpl` files:
 
 ### Scratch `.go` file prototyping (recommended)
 
-The most practical workaround is to prototype your logic in a throwaway `.go`
-file where `gopls` knows the types, then copy the expressions into your
-`.tmpl`:
+The most practical workaround is to prototype your logic in a `.go` file
+where `gopls` knows the types, then copy the expressions into your `.tmpl`:
 
 ```go
 package ent
@@ -388,6 +387,11 @@ func _(g *gen.Graph, n *gen.Type, f *gen.Field) {
     f.
 }
 ```
+
+This repo keeps `ent/scratch_ignore.go` as a ready-to-use scratch file for
+exactly this purpose — edit it, run `gopls`/your completion client to explore
+`g.`, `n.` and `f.`, then copy the working expressions into `docs.tmpl` or
+`query.tmpl`.
 
 For example, once you confirm `n.Fields` is `[]*gen.Field` and
 `n.Receiver()` exists, you can write them into the template:
