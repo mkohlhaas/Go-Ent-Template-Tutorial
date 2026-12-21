@@ -2,9 +2,10 @@
 
 A hands-on learning project for **Ent v0.14.6 codegen templates**.
 
-This project teaches you how Ent's code generation template system works, how to
-override Ent's default `query.tmpl`, and how to inject your own custom methods
-into the generated query builders. By the end, you'll have a version that
+This project teaches you how Ent's code generation template system works,
+starting with a simple docs-generation example, then moving on to overriding
+Ent's default `query.tmpl` and injecting your own custom methods into the
+generated query builders. By the end, you'll have a version that
 **actually compiles and runs**.
 
 ---
@@ -13,15 +14,16 @@ into the generated query builders. By the end, you'll have a version that
 
 | Step | Topic |
 |------|-------|
-| 1 | How Ent generates code from schemas |
-| 2 | What the default generated code looks like |
-| 3 | The `entc.Extension` interface |
-| 4 | Overriding Ent's `query` template block |
-| 5 | Template data model (what `.` gives you) |
-| 6 | Built-in template functions |
-| 7 | **Complete compiling version** — Ent's default template + custom methods |
-| 8 | Generate Markdown schema documentation from Ent schemas |
-| 9 | Project structure and commands |
+| 1 | Generate Markdown schema documentation from Ent schemas |
+| 2 | How Ent generates code from schemas |
+| 3 | What the default generated code looks like |
+| 4 | The `entc.Extension` interface |
+| 5 | Overriding Ent's `query` template block |
+| 6 | Template data model (what `.` gives you) |
+| 7 | Built-in template functions |
+| 8 | Anatomy of the complete template |
+| 9 | **Complete compiling version** — Ent's default template + custom methods |
+| 10 | Project structure and commands |
 
 ---
 
@@ -43,7 +45,97 @@ method** that Ent's generated code and runtime depend on (e.g. `Where`, `Limit`,
 
 ---
 
-## Step 1 — Generate default Ent code (see what Ent produces)
+## Step 1 — Generate Markdown schema documentation from Ent schemas
+
+Ent exposes the entire parsed schema graph (`*gen.Graph`) — field names, types,
+comments, validators and edges — to its template engine. You can use that to
+generate Markdown (or HTML) data-dictionary docs from your schemas. This is a
+simple, self-contained example of how Ent templating works: you write a `.tmpl`
+file, render it against `*gen.Graph`, and get Markdown out.
+
+### 1. Create a docs template
+
+Add `ent/extension/templates/docs.tmpl`:
+
+```
+{{ define "docs" }}
+# Database Schema Documentation
+
+Generated from the Ent schemas in `ent/schema/`. Regenerate with `make docs`
+after changing a schema. Descriptions come from `.Comment("...")` on schema
+fields and edges.
+
+{{ range $n := $.Nodes }}
+## {{ $n.Name }}
+
+Table: `{{ $n.Table }}`{{ if $n.HasOneFieldID }} · ID field: `{{ $n.ID.Name }}`{{ end }}
+
+### Fields
+
+| Field | Type | Optional | Default | Comment |
+| :--- | :--- | :--- | :--- | :--- |
+{{- range $f := $n.Fields }}
+| `{{ $f.Name }}` | `{{ $f.Type }}` | {{ $f.Optional }} | {{ $f.Default }} | {{ $f.Comment }} |
+{{- end }}
+
+{{ if $n.Edges }}
+### Edges
+
+| Edge | Target | Optional | Unique | Comment |
+| :--- | :--- | :--- | :--- | :--- |
+{{- range $e := $n.Edges }}
+| `{{ $e.Name }}` | `{{ $e.Type.Name }}` | {{ $e.Optional }} | {{ $e.Unique }} | {{ $e.Comment }} |
+{{- end }}
+{{ end }}
+
+---
+
+{{ end }}
+{{ end }}
+```
+
+The template iterates `$.Nodes` (the `gen.Graph` nodes) and, for each entity,
+renders a field table and an edge table. `{{ $f.Comment }}` and `{{ $e.Comment }}`
+call the `Comment()` methods on `gen.Field`/`gen.Edge`, which return the text
+you passed to `.Comment("...")` in the schema.
+
+### 2. Add a docs generator command
+
+Create `cmd/generate-docs/main.go` which loads the schema graph with
+`entc.LoadGraph`, renders `docs.tmpl` with Go's `text/template`, and writes
+`docs/schema.md`.
+
+### 3. Generate the docs
+
+```bash
+make docs
+```
+
+This writes `docs/schema.md`. For this tutorial's schemas it produces:
+
+```markdown
+## Post
+
+Table: `posts` · ID field: `id`
+
+### Fields
+
+| Field | Type | Optional | Default | Comment |
+| :--- | :--- | :--- | :--- | :--- |
+| `title` | `string` | false | false | Post title |
+| `content` | `string` | false | false | Post content |
+| `published` | `bool` | false | true | Whether the post is published |
+
+### Edges
+
+| Edge | Target | Optional | Unique | Comment |
+| :--- | :--- | :--- | :--- | :--- |
+| `author` | `User` | false | true | Author of the post |
+```
+
+---
+
+## Step 2 — Generate default Ent code (see what Ent produces)
 
 First, generate code **without** any custom templates so you can see Ent's
 default output.
@@ -125,7 +217,7 @@ https://github.com/ent/ent/tree/v0.14.6/entc/gen/template
 
 ---
 
-## Step 2 — The `entc.Extension` interface
+## Step 3 — The `entc.Extension` interface
 
 Open `ent/extension/template_extension.go`:
 
@@ -171,7 +263,7 @@ opts := []entc.Option{
 
 ---
 
-## Step 3 — Generate code with your custom templates
+## Step 4 — Generate code with your custom templates
 
 ```bash
 make generate
@@ -192,7 +284,7 @@ If it compiles, you have a working template override!
 
 ---
 
-## Step 4 — Understanding the template data model
+## Step 5 — Understanding the template data model
 
 Inside your templates, `.` (the dot) is an `*gen.Type` — Ent's in-memory
 representation of a schema node. The most useful fields:
@@ -214,7 +306,7 @@ Each `gen.Edge` has: `.Name`, `.Type`, `.QueryName`, `.ClientName`, `.EagerLoadF
 
 ---
 
-## Step 5 — Built-in template functions
+## Step 6 — Built-in template functions
 
 Ent registers several functions in its template engine. The ones you'll use most:
 
@@ -246,7 +338,7 @@ have a `published` field (so `Post` gets it, `User` doesn't).
 
 ---
 
-## Step 6 — Anatomy of the complete template
+## Step 7 — Anatomy of the complete template
 
 The template file `ent/extension/templates/query.tmpl` contains:
 
@@ -271,7 +363,7 @@ internal template registry. If you name it something else, Ent ignores it.
 
 ---
 
-## Step 7 — Complete compiling version
+## Step 8 — Complete compiling version
 
 The template in `ent/extension/templates/query.tmpl` is Ent's **complete**
 default `query.tmpl` (v0.14.6) with two custom methods appended:
@@ -305,92 +397,6 @@ func (_q *PostQuery) ByTitle(query string) *PostQuery {
    If your template has unbalanced blocks, codegen will panic with "unexpected EOF".
 
 ---
-
-## Step 8 — Generate Markdown schema documentation from Ent schemas
-
-Ent exposes the entire parsed schema graph (`*gen.Graph`) — field names, types,
-comments, validators and edges — to its template engine. You can use that to
-generate Markdown (or HTML) data-dictionary docs from your schemas.
-
-### 1. Create a docs template
-
-Add `ent/extension/templates/docs.tmpl`:
-
-```
-{{ define "docs" }}
-# Database Schema Documentation
-
-Generated from the Ent schemas in `ent/schema/`. Regenerate with `make docs`
-after changing a schema. Descriptions come from `.Comment("...")` on schema
-fields and edges.
-
-{{ range $n := $.Nodes }}
-## {{ $n.Name }}
-
-Table: `{{ $n.Table }}`{{ if $n.HasOneFieldID }} · ID field: `{{ $n.ID.Name }}`{{ end }}
-
-### Fields
-
-| Field | Type | Optional | Default | Comment |
-| :--- | :--- | :--- | :--- | :--- |
-{{- range $f := $n.Fields }}
-| `{{ $f.Name }}` | `{{ $f.Type }}` | {{ $f.Optional }} | {{ $f.Default }} | {{ $f.Comment }} |
-{{- end }}
-
-{{ if $n.Edges }}
-### Edges
-
-| Edge | Target | Optional | Unique | Comment |
-| :--- | :--- | :--- | :--- | :--- |
-{{- range $e := $n.Edges }}
-| `{{ $e.Name }}` | `{{ $e.Type.Name }}` | {{ $e.Optional }} | {{ $e.Unique }} | {{ $e.Comment }} |
-{{- end }}
-{{ end }}
-
----
-
-{{ end }}
-{{ end }}
-```
-
-The template iterates `$.Nodes` (the `gen.Graph` nodes) and, for each entity,
-renders a field table and an edge table. `{{ $f.Comment }}` and `{{ $e.Comment }}`
-call the `Comment()` methods on `gen.Field`/`gen.Edge`, which return the text
-you passed to `.Comment("...")` in the schema.
-
-### 2. Add a docs generator command
-
-Create `cmd/generate-docs/main.go` which loads the schema graph with
-`entc.LoadGraph`, renders `docs.tmpl` with Go's `text/template`, and writes
-`docs/schema.md`.
-
-### 3. Generate the docs
-
-```bash
-make docs
-```
-
-This writes `docs/schema.md`. For this tutorial's schemas it produces:
-
-```markdown
-## Post
-
-Table: `posts` · ID field: `id`
-
-### Fields
-
-| Field | Type | Optional | Default | Comment |
-| :--- | :--- | :--- | :--- | :--- |
-| `title` | `string` | false | false | Post title |
-| `content` | `string` | false | false | Post content |
-| `published` | `bool` | false | true | Whether the post is published |
-
-### Edges
-
-| Edge | Target | Optional | Unique | Comment |
-| :--- | :--- | :--- | :--- | :--- |
-| `author` | `User` | false | true | Author of the post |
-```
 
 ## Tips for authoring ent templates
 
