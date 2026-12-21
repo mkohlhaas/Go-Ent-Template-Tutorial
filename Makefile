@@ -1,0 +1,33 @@
+# Makefile for Ent Template Tutorial
+# Targets: setup, generate, run, clean
+
+GO ?= go
+ENT_CONFIG = ./ent
+
+.PHONY: all help deps generate run clean fmt
+
+all: deps generate ## Deps → codegen (default)
+
+help: ## Show available make targets
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
+
+deps: ## Install and tidy Go modules
+	$(GO) mod tidy
+	$(GO) mod download
+
+generate: deps ## Run Ent codegen with custom template extension
+	cd cmd/generate && $(GO) run .
+
+run: generate ## Build and run the tutorial demo (requires complete generated code)
+	$(GO) run ./cmd/demo
+
+fmt: ## Format Go source
+	$(GO) fmt ./...
+
+clean: ## Remove generated Ent code (keeps schema/ and extension/)
+	@find ent -type f \
+		! -path 'ent/schema/*' \
+		! -path 'ent/extension/*' \
+		-delete 2>/dev/null || true
+	@find ent -type d -empty -delete 2>/dev/null || true
+	@echo "Generated code removed. Run 'make generate' to restore."
