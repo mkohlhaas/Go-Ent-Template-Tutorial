@@ -16,6 +16,12 @@ ent/ent.go
 ent/mutation.go
 ent/tx.go
 ent/runtime.go
+ent/post.go
+ent/user.go
+ent/*_create.go
+ent/*_delete.go
+ent/*_query.go
+ent/*_update.go
 ent/hook/
 ent/predicate/
 ent/migrate/
