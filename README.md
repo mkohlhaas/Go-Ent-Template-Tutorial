@@ -234,11 +234,12 @@ make generate
 Ent creates files under `ent/`:
 - `ent/user.go`, `ent/post.go` — entity structs
 - `ent/user_query.go`, `ent/post_query.go` — query builders
-- `ent/user_mutation.go`, `ent/post_mutation.go` — mutation builders
+- `ent/user_create.go`, `ent/user_delete.go`, `ent/user_update.go` — mutation builders
+- `ent/post_create.go`, `ent/post_delete.go`, `ent/post_update.go` — mutation builders
 - `ent/client.go`, `ent/ent.go`, `ent/mutation.go`, `ent/tx.go`, `ent/runtime.go`
 - `ent/predicate/`, `ent/hook/`, `ent/migrate/`, `ent/runtime/`, `ent/enttest/`
 
-Open `ent/user_query.go` and `ent/user_mutation.go` to see the default methods
+Open `ent/user_query.go` and `ent/user_create.go` to see the default methods
 (`Where`, `Limit`, `First`, `All`, `Save`, `SetEmail`, etc.).
 
 > **Key insight:** Ent's codegen is just Go `text/template` rendering. The
