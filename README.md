@@ -243,14 +243,15 @@ Open `ent/user_query.go` and `ent/user_create.go` to see the default methods
 (`Where`, `Limit`, `First`, `All`, `Save`, `SetEmail`, etc.).
 
 > **Key insight:** Ent's codegen is just Go `text/template` rendering. The
-> templates are hard-coded inside the `entgo/ent` package. To customize them,
+> templates are hard-coded inside the `entgo/ent` package (see "Where Ent's
+> default templates live" below for the file listing). To customize them,
 > you provide your own templates via an `entc.Extension`.
 
 ### Where Ent's default templates live
 
-Ent's default templates are hard-coded inside the `entgo/ent` package. When you
-write an `entc.Extension` and return templates from `Templates()`, you are
-replacing these built-in blocks. The default template files (v0.14.6) live at:
+As noted in the Key insight above, Ent's default templates are hard-coded
+inside the `entgo/ent` package. When you write an `entc.Extension` and return
+templates from `Templates()`, you are replacing these built-in blocks. The default template files (v0.14.6) live at:
 
 `entgo.io/ent/entc/gen/template/`
 
