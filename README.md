@@ -581,23 +581,14 @@ field methods, `Set<Edge>`/`Clear<Edge>` edge methods, and validation inside
 `check()` (run automatically by `Save`). Just like queries, these are produced
 by Ent's codegen templates — so the same template principles apply.
 
-The `cmd/demo/main.go` program demonstrates the generated mutation builders
-(in addition to the custom query methods from the template override):
-
-| Operation | Builder | Example |
-|-----------|---------|---------|
-| Create one | `Client.Post.Create()` / `Client.User.Create()` | `.SetTitle(...).SetAuthorID(u.ID).Save(ctx)` |
-| Update one | `Client.Post.UpdateOneID(id)` / `Client.User.UpdateOneID(id)` | `.SetPublished(true).Save(ctx)` |
-| Update field numerically | `UserUpdate.AddAge(n)` | `.AddAge(1).Save(ctx)` |
-| Update bulk | `Client.Post.Update().Where(...)` | `.Where(post.PublishedEQ(false)).SetPublished(true).Save(ctx)` |
-| Delete one | `Client.Post.DeleteOneID(id)` / `.Exec(ctx)` | `client.Post.DeleteOneID(tmp.ID).Exec(ctx)` |
-| Delete bulk | `Client.Post.Delete().Where(...)` | `.Where(post.TitleContains("Deleted")).Exec(ctx)` |
-
 Mutation methods use Ent's defaults and are **not** overridden by the tutorial's
 template extension. To inject custom mutation methods, override the `"mutation"`
 template block in `ent/extension/template_extension.go` the same way the `"query"`
 block is overridden — but note you must reproduce every method the runtime
 depends on, since `Templates()` replaces Ent's defaults entirely.
+
+For a complete working example of a custom `mutation.tmpl`, see my other
+tutorial: https://github.com/mkohlhaas/Go-Ent-Extensions-Tutorial
 
 ---
 
