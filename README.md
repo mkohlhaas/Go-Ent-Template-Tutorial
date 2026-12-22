@@ -386,7 +386,7 @@ Everything after that line is custom code added by the template override; everyt
 Verify it compiles:
 
 ```bash
-go build ./...
+make build
 ```
 
 If it compiles, you have a working template override!
