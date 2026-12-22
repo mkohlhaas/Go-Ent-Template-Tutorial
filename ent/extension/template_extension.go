@@ -1,6 +1,7 @@
 package extension
 
 import (
+	// _ "embed" enables the //go:embed directive below.
 	_ "embed"
 
 	"entgo.io/ent/entc"
@@ -28,4 +29,11 @@ func (TemplateExtension) Templates() []*gen.Template {
 }
 
 //go:embed templates/query.tmpl
+//
+// queryTMpl holds the full text of templates/query.tmpl, embedded at compile
+// time. //go:embed is used instead of a Go raw string literal because the
+// template contains backticks (`` ` ``) which would conflict with raw string
+// literal delimiters. Keeping the template in a separate .tmpl file also makes
+// it easier to edit with syntax highlighting and to copy from Ent's default
+// query.tmpl as a starting point.
 var queryTMpl string
