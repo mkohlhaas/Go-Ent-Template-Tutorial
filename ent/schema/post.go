@@ -12,6 +12,13 @@ type Post struct {
 }
 
 // Fields of the Post.
+//
+// Rule of thumb:
+//   - Use field.String with MaxLen for short values that have a natural bound
+//     (titles, names, emails, slugs). MaxLen sets the DB column size (VARCHAR
+//     on Postgres) and adds a runtime length validator.
+//   - Use field.Text for long, unbounded content (blog bodies, descriptions,
+//     JSON blobs). It maps to TEXT on Postgres and has no length limit.
 func (Post) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("title").
