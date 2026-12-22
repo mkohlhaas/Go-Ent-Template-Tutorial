@@ -39,6 +39,7 @@ func _(g *gen.Graph, n *gen.Type, f *gen.Field) {
 	_ = n.QueryReceiver() // string -> tmpl: {{ $receiver }}
 	_ = n.QueryName()     // string -> tmpl: {{ $builder }}
 	_ = g.Config.Package  // string -> tmpl: {{ $.Package }}
+	_ = g.Package         // string -> tmpl: {{ $.Package }}
 
 	// field
 	_ = f.Name // string

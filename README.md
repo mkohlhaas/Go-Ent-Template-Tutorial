@@ -192,6 +192,26 @@ For example, once you confirm `n.Fields` is `[]*gen.Field` and
 {{ end }}
 ```
 
+### Template variable → Go method mapping
+
+Some template variables in `.tmpl` files are shorthand for method calls on `*gen.Type` or `*gen.Graph`. You can confirm them in `cmd/scratch/scratch.go`:
+
+| Template variable | Go method (in scratch.go) | Returns |
+|---|---|---|
+| `{{ $receiver }}` (via `$.QueryReceiver`) | `n.QueryReceiver()` | `string` |
+| `{{ $builder }}` (via `$.QueryName`) | `n.QueryName()` | `string` |
+| `{{ $.Package }}` (via `$.Config.Package`) | `g.Config.Package` | `string` |
+
+These are set inside `query.tmpl`:
+
+```
+{{ $builder := $.QueryName }}
+{{ $receiver := $.QueryReceiver }}
+{{ $pkg := base $.Config.Package }}
+```
+
+So when you type `n.` or `g.` in scratch.go, you can explore the same values that `$receiver`, `$builder`, and `$.Package` hold in the template — just with different Go names.
+
 ### Faster alternative: `go doc`
 
 If creating a throwaway file feels clunky, check the struct definitions inside
