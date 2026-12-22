@@ -366,6 +366,13 @@ opts := []entc.Option{
 
 ## Step 4 Generate code with your custom templates
 
+The file `ent/extension/templates/query.tmpl` is our customization of Ent's
+default `builder/query.tmpl`. It was created by copying Ent's default template
+(from `entgo.io/ent/entc/gen/template/builder/query.tmpl`, available via
+`make templates` or in your module cache) and appending our custom methods
+(`Published()` and `ByTitle()`) at the bottom. See Step 7 for the full anatomy
+of this template.
+
 ```bash
 make generate
 ```
