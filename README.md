@@ -213,6 +213,23 @@ Template hierarchy to keep in mind:
 - **`*gen.Edge`** — one relationship (e.g. `posts`, `author`); holds `Name`,
   `Type.Name`, `Optional`, `Unique`, `Comment()`.
 
+### Template comments
+
+Go's `text/template` uses `{{ /* ... */ }}` for comments. Comments produce no
+output in the generated file, but the newlines around them are preserved — so
+an untrimmed comment can leave unwanted blank lines:
+
+| Template syntax | Whitespace trim | Effect on output |
+|---|---|---|
+| `{{ /* comment */ }}` | none | Blank line where the comment tag was |
+| `{{- /* comment */ -}}` | both sides | No blank line (whitespace eaten) |
+
+Use `{{- /* ... */ -}}` (with trim markers) for template comments that you
+don't want to leave blank lines in the generated code. This is why
+`ent/extension/templates/query.tmpl` uses `{{- /* ... */ -}}` for its
+comments, including the
+`{{/* CUSTOM METHODS - Added by template override */}}` marker.
+
 ---
 
 ## Step 2 Generate default Ent code (see what Ent produces)
