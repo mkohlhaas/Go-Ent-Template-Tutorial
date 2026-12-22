@@ -32,6 +32,14 @@ func _(g *gen.Graph, n *gen.Type, f *gen.Field) {
 	_ = n.Fields // []*gen.Field
 	_ = n.Edges  // []*gen.Edge
 
+	// node — values that template variables like $receiver, $builder hold:
+	//   {{ $receiver }} -> {{ $.QueryReceiver }} -> n.QueryReceiver()
+	//   {{ $builder   }} -> {{ $.QueryName   }} -> n.QueryName()
+	//   {{ $.Package  }} -> {{ $.Config.Package }} -> g.Config.Package
+	_ = n.QueryReceiver() // string -> tmpl: {{ $receiver }}
+	_ = n.QueryName()     // string -> tmpl: {{ $builder }}
+	_ = g.Config.Package  // string -> tmpl: {{ $.Package }}
+
 	// field
 	_ = f.Name // string
 	_ = f.Type // *field.TypeInfo
