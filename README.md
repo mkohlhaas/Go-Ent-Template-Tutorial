@@ -223,6 +223,7 @@ an untrimmed comment can leave unwanted blank lines:
 |---|---|---|
 | `{{ /* comment */ }}` | none | Blank line where the comment tag was |
 | `{{- /* comment */ -}}` | both sides | No blank line (whitespace eaten) |
+| `// comment` | n/a | `// comment` appears in output (Go source comment inside a code block) |
 
 Use `{{- /* ... */ -}}` (with trim markers) for template comments that you
 don't want to leave blank lines in the generated code. This is why
