@@ -12,22 +12,25 @@ generated query builders. By the end, you'll have a version that
 
 ## Table of contents
 
-1. [Step 1 — Generate Markdown schema documentation from Ent schemas](#step-1-generate-markdown-schema-documentation-from-ent-schemas)
-2. [Tips for authoring ent templates](#tips-for-authoring-ent-templates)
-3. [Step 2 — Generate default Ent code (see what Ent produces)](#step-2-generate-default-ent-code-see-what-ent-produces)
-4. [Step 3 — The `entc.Extension` interface](#step-3-the-entcextension-interface)
-5. [Step 4 — Generate code with your custom templates](#step-4-generate-code-with-your-custom-templates)
-6. [Step 5 — Understanding the template data model](#step-5-understanding-the-template-data-model)
-7. [Step 6 — Built-in template functions](#step-6-built-in-template-functions)
-8. [Step 7 — Anatomy of the complete template](#step-7-anatomy-of-the-complete-template)
-9. [Step 8 — Complete compiling version](#step-8-complete-compiling-version)
-10. [Mutations — create, update and delete](#mutations-create-update-and-delete)
-11. [Project structure](#project-structure)
-12. [Commands](#commands)
-13. [Further reading](#further-reading)
+1. [⚠️ Important: template replacement, not extension](#important-template-replacement-not-extension)
+2. [Prerequisites](#prerequisites)
+3. [Step 1 — Generate Markdown schema documentation from Ent schemas](#step-1-generate-markdown-schema-documentation-from-ent-schemas)
+4. [Tips for authoring ent templates](#tips-for-authoring-ent-templates)
+5. [Step 2 — Generate default Ent code (see what Ent produces)](#step-2-generate-default-ent-code-see-what-ent-produces)
+6. [Step 3 — The `entc.Extension` interface](#step-3-the-entcextension-interface)
+7. [Step 4 — Generate code with your custom templates](#step-4-generate-code-with-your-custom-templates)
+8. [Step 5 — Understanding the template data model](#step-5-understanding-the-template-data-model)
+9. [Step 6 — Built-in template functions](#step-6-built-in-template-functions)
+10. [Step 7 — Anatomy of the complete template](#step-7-anatomy-of-the-complete-template)
+11. [Step 8 — Complete compiling version](#step-8-complete-compiling-version)
+12. [Mutations — create, update and delete](#mutations-create-update-and-delete)
+13. [Project structure](#project-structure)
+14. [Commands](#commands)
+15. [Further reading](#further-reading)
 
 ---
 
+<a id="important-template-replacement-not-extension"></a>
 ## ⚠️ Important: template replacement, not extension
 
 In Ent v0.14.6, `entc.Extension.Templates()` **replaces** entire template blocks —
@@ -51,7 +54,7 @@ on top of it, rather than writing the whole block from scratch.
 
 ---
 
-## Step 1 — Generate Markdown schema documentation from Ent schemas
+## Step 1 Generate Markdown schema documentation from Ent schemas
 
 Ent exposes the entire parsed schema graph (`*gen.Graph`) — field names, types,
 comments, validators and edges — to its template engine. You can use that to
@@ -212,7 +215,7 @@ Template hierarchy to keep in mind:
 
 ---
 
-## Step 2 — Generate default Ent code (see what Ent produces)
+## Step 2 Generate default Ent code (see what Ent produces)
 
 First, generate code **without** any custom templates so you can see Ent's
 default output.
@@ -294,7 +297,7 @@ https://github.com/ent/ent/tree/v0.14.6/entc/gen/template
 
 ---
 
-## Step 3 — The `entc.Extension` interface
+## Step 3 The `entc.Extension` interface
 
 Open `ent/extension/template_extension.go`:
 
@@ -340,7 +343,7 @@ opts := []entc.Option{
 
 ---
 
-## Step 4 — Generate code with your custom templates
+## Step 4 Generate code with your custom templates
 
 ```bash
 make generate
@@ -361,7 +364,7 @@ If it compiles, you have a working template override!
 
 ---
 
-## Step 5 — Understanding the template data model
+## Step 5 Understanding the template data model
 
 Inside your templates, `.` (the dot) is an `*gen.Type` — Ent's in-memory
 representation of a schema node. The most useful fields:
@@ -383,7 +386,7 @@ Each `gen.Edge` has: `.Name`, `.Type`, `.QueryName`, `.ClientName`, `.EagerLoadF
 
 ---
 
-## Step 6 — Built-in template functions
+## Step 6 Built-in template functions
 
 Ent registers several functions in its template engine. Go's `text/template` also provides its own built-ins (e.g. `eq`, `print`, `printf`, `and`, `or`, `not`). The ones you'll use most:
 
@@ -417,7 +420,7 @@ have a `published` field (so `Post` gets it, `User` doesn't).
 
 ---
 
-## Step 7 — Anatomy of the complete template
+## Step 7 Anatomy of the complete template
 
 The template file `ent/extension/templates/query.tmpl` contains:
 
@@ -442,7 +445,7 @@ internal template registry. If you name it something else, Ent ignores it.
 
 ---
 
-## Step 8 — Complete compiling version
+## Step 8 Complete compiling version
 
 The template in `ent/extension/templates/query.tmpl` is Ent's **complete**
 default `query.tmpl` (v0.14.6) with two custom methods appended:
@@ -477,7 +480,7 @@ func (_q *PostQuery) ByTitle(query string) *PostQuery {
 
 ---
 
-## Mutations — create, update and delete
+## Mutations create, update and delete
 
 So far this tutorial has focused on **reading** data (query builders) and
 **generating documentation** (a custom `.tmpl` rendered against `*gen.Graph`).
