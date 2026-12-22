@@ -24,14 +24,22 @@ func _(g *gen.Graph, n *gen.Type, f *gen.Field) {
 	// f.
 
 	// The references below compile and confirm the member names:
-	_ = g.Nodes      // []*gen.Type
-	_ = n.Name       // string
-	_ = n.Fields     // []*gen.Field
-	_ = n.Edges      // []*gen.Edge
-	// Zero-arg exported methods (e.g. Receiver(), Comment()) are callable in
-	// .tmpl files too — write them without parens: {{ $n.Receiver }}, {{ $f.Comment }}.
+	// graph
+	_ = g.Nodes // []*gen.Type
+
+	// node
+	_ = n.Name   // string
+	_ = n.Fields // []*gen.Field
+	_ = n.Edges  // []*gen.Edge
+
+	// field
+	_ = f.Name // string
+	_ = f.Type // *field.TypeInfo
+
+	// Zero-arg exported methods (e.g. Receiver(), Comment(), HasOneFieldID())
+	// are callable in .tmpl files too — write them without parens:
+	// {{ $n.Receiver }}, {{ $f.Comment }}, {{ $n.HasOneFieldID }}.
+	// Any return type works (string, bool, slice, ...), not just string.
 	_ = n.Receiver() // string -> tmpl: {{ $n.Receiver }}
-	_ = f.Name       // string
-	_ = f.Type       // *field.TypeInfo
 	_ = f.Comment()  // string -> tmpl: {{ $f.Comment }}
 }
