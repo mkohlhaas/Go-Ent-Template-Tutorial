@@ -471,7 +471,17 @@ func (_q *PostQuery) ByTitle(query string) *PostQuery {
 
 ## Mutations — create, update and delete
 
-The `cmd/demo/main.go` program demonstrates Ent's generated mutation builders
+So far this tutorial has focused on **reading** data (query builders) and
+**generating documentation** (a custom `.tmpl` rendered against `*gen.Graph`).
+But an app that can only read isn't very useful — you need to **write** data too.
+
+That's where mutations come in. Ent generates a typed mutation builder per entity
+(`PostMutation`, `UserMutation`) with `Set<Field>`/`Reset<Field>`/`Old<Field>`
+field methods, `Set<Edge>`/`Clear<Edge>` edge methods, and validation inside
+`check()` (run automatically by `Save`). Just like queries, these are produced
+by Ent's codegen templates — so the same template principles apply.
+
+The `cmd/demo/main.go` program demonstrates the generated mutation builders
 (in addition to the custom query methods from the template override):
 
 | Operation | Builder | Example |
@@ -482,10 +492,6 @@ The `cmd/demo/main.go` program demonstrates Ent's generated mutation builders
 | Update bulk | `Client.Post.Update().Where(...)` | `.Where(post.PublishedEQ(false)).SetPublished(true).Save(ctx)` |
 | Delete one | `Client.Post.DeleteOneID(id)` / `.Exec(ctx)` | `client.Post.DeleteOneID(tmp.ID).Exec(ctx)` |
 | Delete bulk | `Client.Post.Delete().Where(...)` | `.Where(post.TitleContains("Deleted")).Exec(ctx)` |
-
-Each entity also gets a typed mutation struct (`PostMutation`, `UserMutation`)
-with `Set<Field>`/`Reset<Field>`/`Old<Field>` field methods, `Set<Edge>`/`Clear<Edge>`
-edge methods, and validation inside `check()` (run automatically by `Save`).
 
 Mutation methods use Ent's defaults and are **not** overridden by the tutorial's
 template extension. To inject custom mutation methods, override the `"mutation"`
