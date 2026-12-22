@@ -10,23 +10,6 @@ generated query builders. By the end, you'll have a version that
 
 ---
 
-## What you'll learn
-
-| Step | Topic |
-|------|-------|
-| 1 | Generate Markdown schema documentation from Ent schemas |
-| 2 | How Ent generates code from schemas |
-| 3 | What the default generated code looks like |
-| 4 | The `entc.Extension` interface |
-| 5 | Overriding Ent's `query` template block |
-| 6 | Template data model (what `.` gives you) |
-| 7 | Built-in template functions |
-| 8 | Anatomy of the complete template |
-| 9 | **Complete compiling version** — Ent's default template + custom methods |
-| 10 | Project structure and commands |
-
----
-
 ## Table of contents
 
 1. [Step 1 — Generate Markdown schema documentation from Ent schemas](#step-1-generate-markdown-schema-documentation-from-ent-schemas)
