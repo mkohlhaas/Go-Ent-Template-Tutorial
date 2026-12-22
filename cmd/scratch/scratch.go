@@ -42,4 +42,17 @@ func _(g *gen.Graph, n *gen.Type, f *gen.Field) {
 	// Any return type works (string, bool, slice, ...), not just string.
 	_ = n.Receiver() // string -> tmpl: {{ $n.Receiver }}
 	_ = f.Comment()  // string -> tmpl: {{ $f.Comment }}
+
+	// Exported methods that take arguments also work in .tmpl files.
+	// Template syntax: pass args space-separated (no parens, no commas):
+	//   {{ $n.HasAssoc "posts" }}        -> (*gen.Edge, bool)
+	//   {{ $f.BasicType "ident" }}       -> (expr string)
+	//   {{ $f.EnumName "some-enum" }}    -> string
+	// Built-in template functions also take args:
+	//   {{ eq $f.Name "published" }}     -> bool
+	//   {{ print "hello" "world" }}      -> string
+	//   {{ upper "user" }}               -> string
+	_, _ = n.HasAssoc("posts") // (*gen.Edge, bool) -> tmpl: {{ $n.HasAssoc "posts" }}
+	_ = f.BasicType("ident")   // (expr string) -> tmpl: {{ $f.BasicType "ident" }}
+	_ = f.EnumName("foo")      // string -> tmpl: {{ $f.EnumName "foo" }}
 }
