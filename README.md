@@ -146,7 +146,7 @@ Table: `posts` · ID field: `id`
 When writing custom `entc` templates, `gopls` (and most LSPs) have limited type
 intelligence inside `.tmpl` files:
 
-- `gopls` treats `$` as `any` (`interface{}`), so typing `$.` will **not**
+- `gopls` treats `$` as `any`, so typing `$.` will **not**
   suggest `Nodes`, `Config`, or other `gen.Graph`/`gen.Type` members.
 - Custom `ent` template functions (`pascal`, `camel`, `snake`, `extend`, …)
   are injected at runtime during codegen, so `gopls` doesn't know them unless
