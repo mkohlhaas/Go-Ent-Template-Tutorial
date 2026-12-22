@@ -375,6 +375,14 @@ Now open the generated files:
 - `ent/post_query.go` — you'll see `Published()` and `ByTitle()` methods at the bottom (Post has `published` and `title` fields)
 - `ent/user_query.go` — these methods are **not** generated for User (User has neither field)
 
+To find where the custom methods begin in `ent/extension/templates/query.tmpl`, look for the marker line:
+
+```
+{{/* CUSTOM METHODS - Added by template override */}}
+```
+
+Everything after that line is custom code added by the template override; everything before it is Ent's default `query.tmpl` verbatim.
+
 Verify it compiles:
 
 ```bash
@@ -463,16 +471,6 @@ The template file `ent/extension/templates/query.tmpl` contains:
 
 The `{{ define "query" }}` name is critical — Ent matches it against its
 internal template registry. If you name it something else, Ent ignores it.
-
-To find where the custom methods begin in the template file, look for the
-marker line:
-
-```
-{{/* CUSTOM METHODS - Added by template override */}}
-```
-
-Everything after that line is custom code added by the template override;
-everything before it is Ent's default `query.tmpl` verbatim.
 
 ---
 
