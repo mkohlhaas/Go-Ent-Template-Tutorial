@@ -463,6 +463,16 @@ representation of a schema node. The most useful fields:
 Each `gen.Field` has: `.Name`, `.Type`, `.Constant`, `.BuilderField`, etc.
 Each `gen.Edge` has: `.Name`, `.Type`, `.QueryName`, `.ClientName`, `.EagerLoadField`, etc.
 
+To see the full list of fields and methods available on `*gen.Type` (and `*gen.Field`, `*gen.Edge`), run:
+
+```
+go doc entgo.io/ent/entc/gen.Type
+go doc entgo.io/ent/entc/gen.Field
+go doc entgo.io/ent/entc/gen.Edge
+```
+
+This complements the `cmd/scratch/scratch.go` approach — `go doc` shows the declarations without writing any code.
+
 ---
 
 ## Step 6 Built-in template functions
