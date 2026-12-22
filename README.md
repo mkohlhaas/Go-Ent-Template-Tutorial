@@ -200,7 +200,8 @@ Some template variables in `.tmpl` files are shorthand for method calls on `*gen
 |---|---|---|
 | `{{ $receiver }}` (via `$.QueryReceiver`) | `n.QueryReceiver()` | `string` |
 | `{{ $builder }}` (via `$.QueryName`) | `n.QueryName()` | `string` |
-| `{{ $.Package }}` (via `$.Config.Package`) | `g.Config.Package` | `string` |
+| `{{ $.Package }}` | `n.Package()` | `string` |
+| `{{ $.Config.Package }}` | `g.Config.Package` | `string` |
 
 These are set inside `query.tmpl`:
 
@@ -209,6 +210,10 @@ These are set inside `query.tmpl`:
 {{ $receiver := $.QueryReceiver }}
 {{ $pkg := base $.Config.Package }}
 ```
+
+`{{ $.Package }}` (`n.Package()`) returns the entity's Go package name (e.g. `"user"`), used for Go code references like `user.OrderOption`.
+
+`{{ $.Config.Package }}` (`g.Config.Package`) returns the full Go import path (e.g. `"ent-template-tutorial/ent"`). It's wrapped with `base` to produce just `"ent"` for error message prefixes and import hints.
 
 So when you type `n.` or `g.` in scratch.go, you can explore the same values that `$receiver`, `$builder`, and `$.Package` hold in the template — just with different Go names.
 

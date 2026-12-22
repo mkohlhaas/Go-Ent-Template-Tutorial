@@ -35,11 +35,12 @@ func _(g *gen.Graph, n *gen.Type, f *gen.Field) {
 	// node — values that template variables like $receiver, $builder hold:
 	//   {{ $receiver }} -> {{ $.QueryReceiver }} -> n.QueryReceiver()
 	//   {{ $builder   }} -> {{ $.QueryName   }} -> n.QueryName()
-	//   {{ $.Package  }} -> {{ $.Config.Package }} -> g.Config.Package
+	//   {{ $.Package  }} -> {{ $.Package     }} -> n.Package()          (entity pkg name, e.g. "user")
+	//   {{ $.Config.Package }} -> g.Config.Package  (full import path, e.g. "ent-template-tutorial/ent")
 	_ = n.QueryReceiver() // string -> tmpl: {{ $receiver }}
 	_ = n.QueryName()     // string -> tmpl: {{ $builder }}
-	_ = g.Config.Package  // string -> tmpl: {{ $.Package }}
-	_ = g.Package         // string -> tmpl: {{ $.Package }}
+	_ = n.Package()       // string -> tmpl: {{ $.Package }}
+	_ = g.Package         // string -> tmpl: {{ $.Config.Package }} ; Go type promotion (it's actually g.Config.Package)
 
 	// field
 	_ = f.Name // string
