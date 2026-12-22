@@ -49,9 +49,10 @@ func _(g *gen.Graph, n *gen.Type, f *gen.Field) {
 	//   {{ $f.BasicType "ident" }}       -> (expr string)
 	//   {{ $f.EnumName "some-enum" }}    -> string
 	// Built-in template functions also take args:
-	//   {{ eq $f.Name "published" }}     -> bool
-	//   {{ print "hello" "world" }}      -> string
-	//   {{ upper "user" }}               -> string
+	//   {{ eq $f.Name "published" }}     -> bool   (Go built-in, works in any text/template)
+	//   {{ print "hello" "world" }}      -> string (Go built-in)
+	//   {{ upper "user" }}               -> string (Ent-registered, requires Ent's FuncMap)
+	//   {{ pascal "user_name" }}         -> string (Ent-registered)
 	_, _ = n.HasAssoc("posts") // (*gen.Edge, bool) -> tmpl: {{ $n.HasAssoc "posts" }}
 	_ = f.BasicType("ident")   // (expr string) -> tmpl: {{ $f.BasicType "ident" }}
 	_ = f.EnumName("foo")      // string -> tmpl: {{ $f.EnumName "foo" }}

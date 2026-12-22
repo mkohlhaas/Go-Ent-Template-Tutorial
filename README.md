@@ -385,18 +385,20 @@ Each `gen.Edge` has: `.Name`, `.Type`, `.QueryName`, `.ClientName`, `.EagerLoadF
 
 ## Step 6 — Built-in template functions
 
-Ent registers several functions in its template engine. The ones you'll use most:
+Ent registers several functions in its template engine. Go's `text/template` also provides its own built-ins (e.g. `eq`, `print`, `printf`, `and`, `or`, `not`). The ones you'll use most:
 
-| Function | Example | Result |
-|----------|---------|--------|
-| `pascal` | `{{ pascal "user_name" }}` | `UserName` |
-| `upper` | `{{ upper "user" }}` | `USER` |
-| `eq` | `{{ if eq $f.Name "published" }}` | true if values are equal |
-| `xtemplate` | `{{ xtemplate "dialect/sql/query" . }}` | Include a dialect sub-template |
-| `hasTemplate` | `{{ if hasTemplate "x" }}` | Check if a template exists |
-| `extend` | `{{ with extend $ "Imports" $.SiblingImports }}` | Merge import sets |
-| `base` | `{{ base $.Config.Package }}` | Last path component of package |
-| `print` | `{{ print $e.Type.QueryName }}` | String concatenation |
+| Function | Source | Example | Result |
+|----------|--------|---------|--------|
+| `pascal` | Ent | `{{ pascal "user_name" }}` | `UserName` |
+| `upper` | Ent | `{{ upper "user" }}` | `USER` |
+| `eq` | Go | `{{ if eq $f.Name "published" }}` | true if values are equal |
+| `xtemplate` | Ent | `{{ xtemplate "dialect/sql/query" . }}` | Include a dialect sub-template |
+| `hasTemplate` | Ent | `{{ if hasTemplate "x" }}` | Check if a template exists |
+| `extend` | Ent | `{{ with extend $ "Imports" $.SiblingImports }}` | Merge import sets |
+| `base` | Ent | `{{ base $.Config.Package }}` | Last path component of package |
+| `print` | Go | `{{ print $e.Type.QueryName }}` | String concatenation |
+
+Ent-registered functions come from `entgo.io/ent/entc/gen/func.go` (`Funcs` FuncMap). Go built-ins work in any `text/template` — they don't require Ent.
 
 Example from the custom methods section:
 
