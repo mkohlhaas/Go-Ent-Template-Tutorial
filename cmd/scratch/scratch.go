@@ -28,8 +28,10 @@ func _(g *gen.Graph, n *gen.Type, f *gen.Field) {
 	_ = n.Name       // string
 	_ = n.Fields     // []*gen.Field
 	_ = n.Edges      // []*gen.Edge
-	_ = n.Receiver() // string
+	// Zero-arg exported methods (e.g. Receiver(), Comment()) are callable in
+	// .tmpl files too — write them without parens: {{ $n.Receiver }}, {{ $f.Comment }}.
+	_ = n.Receiver() // string -> tmpl: {{ $n.Receiver }}
 	_ = f.Name       // string
 	_ = f.Type       // *field.TypeInfo
-	_ = f.Comment()  // string
+	_ = f.Comment()  // string -> tmpl: {{ $f.Comment }}
 }

@@ -16,6 +16,7 @@ Table: `{{ $n.Table }}`{{ if $n.HasOneFieldID }} · ID field: `{{ $n.ID.Name }}`
 | :--- | :--- | :--- | :--- | :--- |
 {{- range $f := $n.Fields }}
 | `{{ $f.Name }}` | `{{ $f.Type }}` | {{ $f.Optional }} | {{ $f.Default }} | {{ $f.Comment }} |
+{{/* $f.Comment calls the zero-arg method gen.Field.Comment() — no parens in tmpl */}}
 {{- end }}
 
 {{ if $n.Edges }}
@@ -25,6 +26,7 @@ Table: `{{ $n.Table }}`{{ if $n.HasOneFieldID }} · ID field: `{{ $n.ID.Name }}`
 | :--- | :--- | :--- | :--- | :--- |
 {{- range $e := $n.Edges }}
 | `{{ $e.Name }}` | `{{ $e.Type.Name }}` | {{ $e.Optional }} | {{ $e.Unique }} | {{ $e.Comment }} |
+{{/* $e.Comment calls the zero-arg method gen.Edge.Comment() — no parens in tmpl */}}
 {{- end }}
 {{ end }}
 
