@@ -154,7 +154,8 @@ intelligence inside `.tmpl` files:
 - What `gopls` **does** provide in `.tmpl` files: syntax/parse diagnostics
   (unclosed `{{ if }}` / `{{ range }}` blocks), template navigation (`gd` between
   `{{ template }}` and `{{ define }}`), built-in function completions, and
-  document symbols (lists of `{{ define "..." }}` blocks).
+  document symbols (lists of `{{ define "..." }}` blocks). In Neovim, open the
+  document symbols list with `<leader>ss`.
 
 ### Scratch `.go` file prototyping (recommended)
 
