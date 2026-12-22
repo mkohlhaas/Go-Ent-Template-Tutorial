@@ -135,6 +135,76 @@ Table: `posts` · ID field: `id`
 
 ---
 
+## Tips for authoring ent templates
+
+When writing custom `entc` templates, `gopls` (and most LSPs) have limited type
+intelligence inside `.tmpl` files:
+
+- `gopls` treats `$` as `any` (`interface{}`), so typing `$.` will **not**
+  suggest `Nodes`, `Config`, or other `gen.Graph`/`gen.Type` members.
+- Custom `ent` template functions (`pascal`, `camel`, `snake`, `extend`, …)
+  are injected at runtime during codegen, so `gopls` doesn't know them unless
+  they are standard `text/template` built-ins.
+- What `gopls` **does** provide in `.tmpl` files: syntax/parse diagnostics
+  (unclosed `{{ if }}` / `{{ range }}` blocks), template navigation (`gd` between
+  `{{ template }}` and `{{ define }}`), built-in function completions, and
+  document symbols (lists of `{{ define "..." }}` blocks).
+
+### Scratch `.go` file prototyping (recommended)
+
+The most practical workaround is to prototype your logic in a `.go` file
+where `gopls` knows the types, then copy the expressions into your `.tmpl`:
+
+```go
+package ent
+
+import "entgo.io/ent/entc/gen"
+
+func _(g *gen.Graph, n *gen.Type, f *gen.Field) {
+    // Type "g.", "n." or "f." here to see all available fields & methods.
+    g.
+    n.
+    f.
+}
+```
+
+This repo keeps `cmd/scratch/scratch.go` as a ready-to-use scratch file for
+exactly this purpose — edit it, run `gopls`/your completion client to explore
+`g.`, `n.` and `f.`, then copy the working expressions into `docs.tmpl` or
+`query.tmpl`.
+
+For example, once you confirm `n.Fields` is `[]*gen.Field` and
+`n.Receiver()` exists, you can write them into the template:
+
+```
+{{ range $n := $.Nodes }}
+    {{ $n.Receiver }}
+{{ end }}
+```
+
+### Faster alternative: `go doc`
+
+If creating a throwaway file feels clunky, check the struct definitions inside
+Neovim (floating terminal) without creating any files:
+
+```
+go doc entgo.io/ent/entc/gen.Graph
+go doc entgo.io/ent/entc/gen.Type
+go doc entgo.io/ent/entc/gen.Field
+go doc entgo.io/ent/entc/gen.Edge
+```
+
+Template hierarchy to keep in mind:
+- **`*gen.Graph`** — the whole schema graph; `$.Nodes` is `[]*gen.Type`.
+- **`*gen.Type`** — one entity (e.g. `User`); holds `Name`, `Fields`, `Edges`,
+  `ID`, plus helpers like `Receiver()`, `ClientName()`, `Table()`.
+- **`*gen.Field`** — one field (e.g. `age`, `email`); holds `Name`, `Type`,
+  `Optional`, `Default`, `Comment()`.
+- **`*gen.Edge`** — one relationship (e.g. `posts`, `author`); holds `Name`,
+  `Type.Name`, `Optional`, `Unique`, `Comment()`.
+
+---
+
 ## Step 2 — Generate default Ent code (see what Ent produces)
 
 First, generate code **without** any custom templates so you can see Ent's
@@ -397,74 +467,6 @@ func (_q *PostQuery) ByTitle(query string) *PostQuery {
    If your template has unbalanced blocks, codegen will panic with "unexpected EOF".
 
 ---
-
-## Tips for authoring ent templates
-
-When writing custom `entc` templates, `gopls` (and most LSPs) have limited type
-intelligence inside `.tmpl` files:
-
-- `gopls` treats `$` as `any` (`interface{}`), so typing `$.` will **not**
-  suggest `Nodes`, `Config`, or other `gen.Graph`/`gen.Type` members.
-- Custom `ent` template functions (`pascal`, `camel`, `snake`, `extend`, …)
-  are injected at runtime during codegen, so `gopls` doesn't know them unless
-  they are standard `text/template` built-ins.
-- What `gopls` **does** provide in `.tmpl` files: syntax/parse diagnostics
-  (unclosed `{{ if }}` / `{{ range }}` blocks), template navigation (`gd` between
-  `{{ template }}` and `{{ define }}`), built-in function completions, and
-  document symbols (lists of `{{ define "..." }}` blocks).
-
-### Scratch `.go` file prototyping (recommended)
-
-The most practical workaround is to prototype your logic in a `.go` file
-where `gopls` knows the types, then copy the expressions into your `.tmpl`:
-
-```go
-package ent
-
-import "entgo.io/ent/entc/gen"
-
-func _(g *gen.Graph, n *gen.Type, f *gen.Field) {
-    // Type "g.", "n." or "f." here to see all available fields & methods.
-    g.
-    n.
-    f.
-}
-```
-
-This repo keeps `cmd/scratch/scratch.go` as a ready-to-use scratch file for
-exactly this purpose — edit it, run `gopls`/your completion client to explore
-`g.`, `n.` and `f.`, then copy the working expressions into `docs.tmpl` or
-`query.tmpl`.
-
-For example, once you confirm `n.Fields` is `[]*gen.Field` and
-`n.Receiver()` exists, you can write them into the template:
-
-```
-{{ range $n := $.Nodes }}
-    {{ $n.Receiver }}
-{{ end }}
-```
-
-### Faster alternative: `go doc`
-
-If creating a throwaway file feels clunky, check the struct definitions inside
-Neovim (floating terminal) without creating any files:
-
-```
-go doc entgo.io/ent/entc/gen.Graph
-go doc entgo.io/ent/entc/gen.Type
-go doc entgo.io/ent/entc/gen.Field
-go doc entgo.io/ent/entc/gen.Edge
-```
-
-Template hierarchy to keep in mind:
-- **`*gen.Graph`** — the whole schema graph; `$.Nodes` is `[]*gen.Type`.
-- **`*gen.Type`** — one entity (e.g. `User`); holds `Name`, `Fields`, `Edges`,
-  `ID`, plus helpers like `Receiver()`, `ClientName()`, `Table()`.
-- **`*gen.Field`** — one field (e.g. `age`, `email`); holds `Name`, `Type`,
-  `Optional`, `Default`, `Comment()`.
-- **`*gen.Edge`** — one relationship (e.g. `posts`, `author`); holds `Name`,
-  `Type.Name`, `Optional`, `Unique`, `Comment()`.
 
 ## Mutations — create, update and delete
 
