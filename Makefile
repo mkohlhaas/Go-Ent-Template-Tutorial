@@ -4,7 +4,7 @@
 GO ?= go
 ENT_CONFIG = ./ent
 
-.PHONY: all help deps generate doc templates run clean fmt
+.PHONY: all help deps generate doc templates cd-templates run clean fmt
 
 all: deps generate ## Deps → codegen (default)
 
@@ -27,9 +27,8 @@ doc: deps ## Print Ent gen type documentation (Graph, Type, Field, Edge)
 	go doc entgo.io/ent/entc/gen.Field
 	go doc entgo.io/ent/entc/gen.Edge
 
-templates: deps ## Show Ent's default templates directory (hard-coded in entgo/ent)
-	@echo "Ent default templates: $$($(GO) env GOMODCACHE)/entgo.io/ent@v0.14.6/entc/gen/template"
-	@ls "$$($(GO) env GOMODCACHE)/entgo.io/ent@v0.14.6/entc/gen/template"
+cd-templates: deps ## cd into Ent's default templates directory (starts a shell there)
+	cd "$$($(GO) env GOMODCACHE)/entgo.io/ent@v0.14.6/entc/gen/template" && exec "$${SHELL:-bash}"
 
 build: deps ## Build all packages (verifies generated code compiles)
 	$(GO) build ./...
