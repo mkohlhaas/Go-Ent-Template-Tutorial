@@ -392,14 +392,14 @@ Ent registers several functions in its template engine. Go's `text/template` als
 
 | Function | Source | Example | Result |
 |----------|--------|---------|--------|
+| `eq` | Go | `{{ if eq $f.Name "published" }}` | true if values are equal |
+| `print` | Go | `{{ print $e.Type.QueryName }}` | String concatenation |
 | `pascal` | Ent | `{{ pascal "user_name" }}` | `UserName` |
 | `upper` | Ent | `{{ upper "user" }}` | `USER` |
-| `eq` | Go | `{{ if eq $f.Name "published" }}` | true if values are equal |
 | `xtemplate` | Ent | `{{ xtemplate "dialect/sql/query" . }}` | Include a dialect sub-template |
 | `hasTemplate` | Ent | `{{ if hasTemplate "x" }}` | Check if a template exists |
 | `extend` | Ent | `{{ with extend $ "Imports" $.SiblingImports }}` | Merge import sets |
 | `base` | Ent | `{{ base $.Config.Package }}` | Last path component of package |
-| `print` | Go | `{{ print $e.Type.QueryName }}` | String concatenation |
 
 Ent-registered functions come from `entgo.io/ent/entc/gen/func.go` (`Funcs` FuncMap). Go built-ins work in any `text/template` — they don't require Ent.
 
