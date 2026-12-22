@@ -464,6 +464,16 @@ The template file `ent/extension/templates/query.tmpl` contains:
 The `{{ define "query" }}` name is critical — Ent matches it against its
 internal template registry. If you name it something else, Ent ignores it.
 
+To find where the custom methods begin in the template file, look for the
+marker line:
+
+```
+{{/* CUSTOM METHODS - Added by template override */}}
+```
+
+Everything after that line is custom code added by the template override;
+everything before it is Ent's default `query.tmpl` verbatim.
+
 ---
 
 ## Step 8 Complete compiling version
