@@ -24,6 +24,11 @@ func main() {
 	// Load the schema package and build the in-memory schema graph.
 	// entc.LoadGraph is the same entry point used by `ent generate`; it parses
 	// the schemas and returns a *gen.Graph with Nodes, Fields and Edges.
+	//
+	// Package is the Go import path of the generated ent package: the Go module
+	// path from go.mod ("ent-template-tutorial") joined with the target
+	// directory for generated code ("ent"). Generated code self-imports using
+	// this path, so it must match <module>/<target-dir>.
 	cfg := &gen.Config{
 		Package: "ent-template-tutorial/ent",
 	}
@@ -37,10 +42,11 @@ func main() {
 	if err != nil {
 		log.Fatalf("parsing docs template: %v", err)
 	}
-	var buf bytes.Buffer
+
 	// Execute the template block named "docs" — this must match the name
 	// used in `{{ define "docs" }}` inside docs.tmpl. The graph `g` is passed
 	// as the template data (the `.` in the template).
+	var buf bytes.Buffer
 	if err := tmpl.ExecuteTemplate(&buf, "docs", g); err != nil {
 		log.Fatalf("executing docs template: %v", err)
 	}
