@@ -27,6 +27,24 @@ generated query builders. By the end, you'll have a version that
 
 ---
 
+## Table of contents
+
+1. [Step 1 — Generate Markdown schema documentation from Ent schemas](#step-1-generate-markdown-schema-documentation-from-ent-schemas)
+2. [Tips for authoring ent templates](#tips-for-authoring-ent-templates)
+3. [Step 2 — Generate default Ent code (see what Ent produces)](#step-2-generate-default-ent-code-see-what-ent-produces)
+4. [Step 3 — The `entc.Extension` interface](#step-3-the-entcextension-interface)
+5. [Step 4 — Generate code with your custom templates](#step-4-generate-code-with-your-custom-templates)
+6. [Step 5 — Understanding the template data model](#step-5-understanding-the-template-data-model)
+7. [Step 6 — Built-in template functions](#step-6-built-in-template-functions)
+8. [Step 7 — Anatomy of the complete template](#step-7-anatomy-of-the-complete-template)
+9. [Step 8 — Complete compiling version](#step-8-complete-compiling-version)
+10. [Mutations — create, update and delete](#mutations-create-update-and-delete)
+11. [Project structure](#project-structure)
+12. [Commands](#commands)
+13. [Further reading](#further-reading)
+
+---
+
 ## ⚠️ Important: template replacement, not extension
 
 In Ent v0.14.6, `entc.Extension.Templates()` **replaces** entire template blocks —
