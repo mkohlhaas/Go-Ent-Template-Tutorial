@@ -4,7 +4,7 @@
 GO ?= go
 ENT_CONFIG = ./ent
 
-.PHONY: all help deps generate run clean fmt
+.PHONY: all help deps generate doc run clean fmt
 
 all: deps generate ## Deps → codegen (default)
 
@@ -20,6 +20,12 @@ generate: deps ## Run Ent codegen with custom template extension
 
 docs: deps ## Generate Markdown schema docs from Ent schemas
 	cd cmd/generate-docs && $(GO) run .
+
+doc: deps ## Print Ent gen type documentation (Graph, Type, Field, Edge)
+	go doc entgo.io/ent/entc/gen.Graph
+	go doc entgo.io/ent/entc/gen.Type
+	go doc entgo.io/ent/entc/gen.Field
+	go doc entgo.io/ent/entc/gen.Edge
 
 build: deps ## Build all packages (verifies generated code compiles)
 	$(GO) build ./...
