@@ -38,6 +38,9 @@ func main() {
 		log.Fatalf("parsing docs template: %v", err)
 	}
 	var buf bytes.Buffer
+	// Execute the template block named "docs" — this must match the name
+	// used in `{{ define "docs" }}` inside docs.tmpl. The graph `g` is passed
+	// as the template data (the `.` in the template).
 	if err := tmpl.ExecuteTemplate(&buf, "docs", g); err != nil {
 		log.Fatalf("executing docs template: %v", err)
 	}
