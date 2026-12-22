@@ -37,6 +37,11 @@ method** that Ent's generated code and runtime depend on (e.g. `Where`, `Limit`,
 `First`, `All`, `Only`, `IDs`, `Count`, `Exist`, `Clone`, `GroupBy`, `Select`,
 `prepareQuery`, etc.).
 
+This is normally done by **copying the existing template**: start from Ent's
+default `query.tmpl` in
+`entgo.io/ent/entc/gen/template/builder/query.tmpl` and add your custom methods
+on top of it, rather than writing the whole block from scratch.
+
 ---
 
 ## Prerequisites
