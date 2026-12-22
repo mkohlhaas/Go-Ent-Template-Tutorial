@@ -346,6 +346,14 @@ var queryTMpl string
 When Ent runs codegen, it looks for templates named `"query"` and `"mutation"`.
 Your extension replaces Ent's built-in `"query"` block with yours.
 
+> **The template name is not arbitrary.** `"query"` must match Ent's internal
+> template registry key — it is the same name Ent uses for its built-in
+> `builder/query.tmpl`. It must match in **two places**:
+> 1. `gen.NewTemplate("query")` in `template_extension.go`
+> 2. `{{ define "query" }}` inside `templates/query.tmpl`
+> If you rename either one (or they don't match), Ent ignores your template
+> entirely — there is no error, it just silently falls back to Ent's default.
+
 Register it in `cmd/generate/main.go`:
 
 ```go
